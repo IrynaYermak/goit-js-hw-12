@@ -24,7 +24,7 @@ async function showGallery(event) {
   event.preventDefault();
   clearGallery(container);
   page = 1;
-  //   hideLoadMoreButton();
+
   const query = event.target.elements['search-text'].value.trim();
   if (query === '') {
     iziToast.error(fillText());
@@ -35,11 +35,14 @@ async function showGallery(event) {
     .then(({ hits, totalHits }) => {
       if (hits.length === 0) {
         iziToast.info(infoText());
+        return;
       }
       container.insertAdjacentHTML('beforeend', createGallery(hits));
       galleryView.refresh();
+
+      scrollPage();
+
       totalPage = Math.ceil(totalHits / 15);
-      console.log(totalPage);
 
       if (page < totalPage) {
         localStorage.setItem('queryWord', query);
@@ -66,7 +69,8 @@ async function clickLoad(event) {
     .then(({ hits, totalHits }) => {
       container.insertAdjacentHTML('beforeend', createGallery(hits));
       galleryView.refresh();
-      console.log('total', page, totalPage);
+
+      scrollPage();
 
       if (page >= totalPage) {
         hideLoadMoreButton();
@@ -76,12 +80,26 @@ async function clickLoad(event) {
       }
     })
     .catch(error => {
-      iziToast.error(endText(error));
+      iziToast.error(errorText(error));
     })
     .finally(() => {
       hideLoader();
       loadBtn.removeAttribute('disabled', 'folse');
     });
+}
+
+// --- scroll function----
+
+function scrollPage() {
+  const card = document.querySelector('.gallery-item');
+  if (!card) return;
+
+  const cardHeight = card.getBoundingClientRect().height;
+
+  window.scrollBy({
+    top: cardHeight * 2,
+    behavior: 'smooth',
+  });
 }
 
 //-- text fo iziToast--
